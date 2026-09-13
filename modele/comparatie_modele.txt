@@ -1,0 +1,23 @@
+COMPARATIE MODELE — MedAssist
+
+Dataset  : DDXPlus
+Patologii: 49 | Features: 974
+Train    : 200,000 pacienti
+Validare : 132,448 pacienti
+Test     : 134,529 pacienti
+
+Scenarii de testare:
+  - Test complet   : ~20 simptome/pacient (setul original)
+  - 3/5/8/12 simpt.: subseturi aleatorii, simuleaza
+    utilizatorul real care introduce putine simptome
+
+        Model   Variantă  Acc. complet (%)  F1 (%)  3 simpt. (%)  5 simpt. (%)  8 simpt. (%)  12 simpt. (%) Timp (min)
+      XGBoost    default             99.73   99.73         47.90         64.08         78.37          87.48       45.1
+      XGBoost fine-tuned             99.74   99.74         48.97         64.62         78.67          87.63          —
+MLP Optimizat    PyTorch             99.75   99.74         26.88         52.24         82.15          94.59       28.3
+       TabNet  augmentat             99.72   99.72         28.89         45.22         64.97          79.02       ~240
+
+CONCLUZII:
+Cel mai bun la Test complet: MLP Optimizat (PyTorch) — 99.75%
+Cel mai bun la 3 simptome: XGBoost (fine-tuned) — 48.97%
+Cel mai bun la 5 simptome: XGBoost (fine-tuned) — 64.62%

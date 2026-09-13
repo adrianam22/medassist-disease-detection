@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedAssist — Asistență Medicală</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:          #f0f4f8;
+  --surface:     #ffffff;
+  --surface2:    #f8fafc;
+  --border:      #e2e8f0;
+  --border2:     #cbd5e1;
+  --text:        #0f172a;
+  --text2:       #475569;
+  --text3:       #94a3b8;
+  --accent:      #1d6ef5;
+  --accent-h:    #1558d6;
+  --accent-l:    #eff6ff;
+  --accent-m:    #bfdbfe;
+  --green:       #059669;
+  --green-l:     #d1fae5;
+  --red:         #dc2626;
+  --red-l:       #fee2e2;
+  --amber:       #d97706;
+  --amber-l:     #fef3c7;
+  --r:           14px;
+  --r-sm:        10px;
+  --r-lg:        20px;
+  --sh:          0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);
+  --t:           .18s ease;
+}
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; font-size:15px; line-height:1.6; }
+
+/* HEADER */
+header { background:var(--surface); border-bottom:1px solid var(--border); height:58px; display:flex; align-items:center; justify-content:space-between; padding:0 28px; position:sticky; top:0; z-index:200; }
+.logo { display:flex; align-items:center; gap:10px; font-weight:600; font-size:17px; color:var(--accent); letter-spacing:-.01em; }
+.logo-mark { width:32px; height:32px; background:var(--accent); border-radius:9px; display:flex; align-items:center; justify-content:center; }
+.logo-mark svg { width:16px; height:16px; stroke:white; fill:none; stroke-width:2.5; stroke-linecap:round; }
+.badge-warn { font-size:11.5px; color:var(--amber); background:var(--amber-l); border:1px solid #fcd34d; padding:4px 12px; border-radius:20px; font-weight:500; }
+
+/* LAYOUT */
+.shell { max-width:680px; margin:0 auto; padding:28px 18px 100px; }
+
+/* FAZE */
+.faza { display:none; }
+.faza.activa { display:block; animation:fadeUp .28s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+/* CARD */
+.card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg); padding:26px; margin-bottom:14px; box-shadow:var(--sh); }
+.card-title { font-family:'DM Serif Display',serif; font-size:21px; color:var(--text); margin-bottom:4px; }
+.card-sub   { font-size:13px; color:var(--text2); margin-bottom:20px; }
+
+/* FORM */
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:20px; }
+.field-label { display:block; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--text3); margin-bottom:7px; }
+.input-num { width:100%; padding:11px 14px; border:1.5px solid var(--border); border-radius:var(--r-sm); font-family:'DM Sans',sans-serif; font-size:15px; background:var(--surface2); outline:none; transition:border-color var(--t); }
+.input-num:focus { border-color:var(--accent); background:white; }
+.sex-row { display:flex; gap:10px; }
+.sex-btn { flex:1; padding:11px; border:1.5px solid var(--border); border-radius:var(--r-sm); background:var(--surface2); color:var(--text2); font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500; cursor:pointer; transition:all var(--t); display:flex; align-items:center; justify-content:center; gap:7px; }
+.sex-btn:hover,.sex-btn.on { border-color:var(--accent); background:var(--accent-l); color:var(--accent); }
+
+/* TRIAGE */
+.triage-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.triage-btn { display:flex; align-items:center; gap:12px; padding:14px 16px; border:1.5px solid var(--border); border-radius:var(--r); background:var(--surface); cursor:pointer; transition:all var(--t); text-align:left; font-family:'DM Sans',sans-serif; }
+.triage-btn:hover { border-color:var(--accent); background:var(--accent-l); transform:translateY(-1px); box-shadow:var(--sh); }
+.triage-btn.on    { border-color:var(--accent); background:var(--accent-l); box-shadow:0 0 0 3px var(--accent-m); }
+.triage-icon { font-size:22px; flex-shrink:0; }
+.triage-text { font-size:13.5px; font-weight:500; color:var(--text); }
+.triage-sub  { font-size:11.5px; color:var(--text2); margin-top:2px; }
+.triage-counter { display:flex; align-items:center; gap:8px; margin-top:16px; padding:10px 14px; background:var(--accent-l); border-radius:var(--r-sm); font-size:13px; color:var(--accent); font-weight:500; transition:opacity .2s; }
+.triage-counter.hidden { opacity:0; pointer-events:none; }
+
+/* DURERE EXPAND */
+.durere-expand { margin-top:10px; padding:14px 16px; background:var(--surface2); border:1.5px solid var(--accent-m); border-radius:var(--r); display:none; }
+.durere-expand.vis { display:block; animation:fadeUp .2s ease; }
+.durere-expand-title { font-size:12px; font-weight:600; color:var(--accent); margin-bottom:10px; }
+.durere-zona-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--text3); margin:10px 0 6px; }
+.durere-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.durere-chip { padding:5px 11px; border:1.5px solid var(--border2); border-radius:20px; font-size:12px; font-weight:500; cursor:pointer; transition:all .15s; background:white; color:var(--text2); user-select:none; }
+.durere-chip:hover { border-color:var(--accent); color:var(--accent); background:var(--accent-l); }
+.durere-chip.on    { border-color:var(--accent); background:var(--accent-l); color:var(--accent); }
+.durere-search { width:100%; padding:8px 12px; border:1.5px solid var(--border); border-radius:var(--r-sm); font-family:'DM Sans',sans-serif; font-size:13px; background:white; outline:none; margin-bottom:10px; transition:border-color var(--t); }
+.durere-search:focus { border-color:var(--accent); }
+
+/* PROGRESS BAR */
+.prog-wrap { margin-bottom:18px; }
+.prog-label { display:flex; justify-content:space-between; font-size:12px; color:var(--text2); margin-bottom:7px; }
+.prog-bar  { height:5px; background:var(--border); border-radius:3px; overflow:hidden; }
+.prog-fill { height:100%; background:linear-gradient(90deg,var(--accent),#60a5fa); border-radius:3px; transition:width .6s ease; }
+
+/* BOLI LIVE */
+.boli-live-title { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--text3); margin-bottom:8px; }
+.boli-live-list { display:flex; flex-direction:column; gap:6px; }
+.boala-item { display:flex; align-items:center; gap:10px; padding:8px 12px; background:var(--surface2); border:1px solid var(--border); border-radius:var(--r-sm); transition:all .3s; }
+.boala-item.top { background:var(--accent-l); border-color:var(--accent-m); }
+.boala-prob-bar  { flex:1; height:4px; background:var(--border); border-radius:2px; overflow:hidden; }
+.boala-prob-fill { height:100%; background:var(--accent); border-radius:2px; transition:width .6s ease; }
+.boala-name { font-weight:500; color:var(--text); min-width:150px; font-size:12.5px; }
+.boala-pct  { font-size:12px; color:var(--text2); white-space:nowrap; font-weight:600; }
+
+/* BARA SELECTATE */
+.sel-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:10px 16px; background:var(--surface2); border:1px solid var(--border); border-radius:var(--r-sm); margin-bottom:14px; min-height:42px; }
+.sel-tag { display:inline-flex; align-items:center; gap:5px; background:var(--accent-l); border:1px solid var(--accent-m); color:var(--accent); border-radius:12px; padding:3px 10px; font-size:12px; font-weight:500; }
+.sel-tag button { background:none; border:none; cursor:pointer; color:var(--accent); font-size:14px; line-height:1; padding:0; opacity:.7; }
+.sel-tag button:hover { opacity:1; }
+
+/* CAUTARE IN SUGESTII */
+.search-box-wrap { position:relative; }
+.search-box-wrap svg { position:absolute; left:11px; top:50%; transform:translateY(-50%); width:15px; height:15px; stroke:var(--text3); fill:none; stroke-width:2; stroke-linecap:round; }
+.search-box { width:100%; padding:11px 12px 11px 36px; border:1.5px solid var(--border); border-radius:var(--r); font-family:'DM Sans',sans-serif; font-size:14px; background:var(--surface2); outline:none; transition:border-color var(--t); }
+.search-box:focus { border-color:var(--accent); background:white; }
+.search-results-drop { display:none; flex-direction:column; gap:8px; margin-top:10px; }
+.search-results-drop.vis { display:flex; }
+
+/* CARD INTREBARE*/
+.q-card {
+  border:1px solid var(--border); border-radius:var(--r);
+  margin-bottom:10px; overflow:hidden; background:var(--surface);
+  transition:border-color var(--t), box-shadow var(--t);
+}
+.q-card.r-da { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-l); }
+.q-card.r-nu { border-color:var(--border); opacity:.65; }
+
+.q-header { display:flex; align-items:center; gap:12px; padding:14px 16px; }
+.q-circle {
+  width:30px; height:30px; border-radius:50%; border:1px solid var(--border2);
+  background:var(--surface2);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  font-size:13px; transition:all var(--t);
+}
+.q-card.r-da .q-circle { background:var(--accent); border-color:var(--accent); color:white; }
+.q-card.r-nu .q-circle { background:var(--red-l); border-color:var(--border2); color:var(--red); }
+.q-name { font-size:14px; font-weight:500; color:var(--text); flex:1; line-height:1.45; }
+.q-tag { font-size:11px; color:var(--text3); background:var(--surface2); padding:3px 9px; border-radius:20px; white-space:nowrap; flex-shrink:0; }
+
+/* Butoane Da/Nu — mai mari, cu icoane */
+.q-da-nu { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--border); }
+.q-da-nu button {
+  padding:13px 12px; background:none; border:none;
+  font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500;
+  cursor:pointer; color:var(--text2); transition:all .15s;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.q-da-nu button:first-child { border-right:1px solid var(--border); }
+.q-da-nu button:hover { background:var(--surface2); }
+.q-da-nu button.da { background:var(--green-l); color:var(--green); font-weight:600; }
+.q-da-nu button.nu { background:var(--red-l); color:var(--red); font-weight:600; }
+
+/* Detalii categoriale / multi */
+.q-detail { padding:10px 16px 14px; border-top:1px solid var(--border); background:var(--surface2); display:none; animation:fadeUp .2s ease; }
+.q-card.r-da .q-detail { display:block; }
+.q-select { width:100%; padding:9px 12px; border:1.5px solid var(--border); border-radius:var(--r-sm); font-family:'DM Sans',sans-serif; font-size:13px; background:white; color:var(--text); outline:none; transition:border-color var(--t); }
+.q-select:focus { border-color:var(--accent); }
+.q-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.chip { padding:5px 13px; border:1.5px solid var(--border2); border-radius:20px; font-size:12px; font-weight:500; cursor:pointer; transition:all .15s; background:white; color:var(--text2); user-select:none; }
+.chip:hover { border-color:var(--accent); color:var(--accent); background:var(--accent-l); }
+.chip.on    { border-color:var(--accent); background:var(--accent-l); color:var(--accent); }
+
+/* Bloc follow-up */
+.followup-bloc {
+  border-left:3px solid var(--accent-m); margin:4px 0 10px 12px;
+  padding-left:14px; animation:fadeUp .25s ease;
+}
+.followup-label {
+  font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.07em;
+  color:var(--accent); margin-bottom:8px; display:flex; align-items:center; gap:6px;
+}
+.followup-label::after { content:''; flex:1; height:1px; background:var(--accent-m); }
+
+/* Separator antecedente */
+.sep-ant { display:flex; align-items:center; gap:10px; margin:14px 0 8px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--text3); }
+.sep-ant::before,.sep-ant::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* Spinner */
+.mini-spin { display:inline-block; width:16px; height:16px; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin .7s linear infinite; flex-shrink:0; }
+@keyframes spin { to{transform:rotate(360deg)} }
+.loading-row { display:flex; align-items:center; gap:10px; padding:12px; color:var(--text3); font-size:13px; }
+
+/* BUTOANE */
+.nav-row { display:flex; justify-content:space-between; align-items:center; margin-top:16px; }
+.btn { padding:10px 22px; border-radius:var(--r-sm); font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500; cursor:pointer; border:none; transition:all var(--t); display:inline-flex; align-items:center; gap:7px; }
+.btn-primary { background:var(--accent); color:white; }
+.btn-primary:hover    { background:var(--accent-h); transform:translateY(-1px); box-shadow:0 4px 12px rgba(29,110,245,.3); }
+.btn-primary:disabled { opacity:.45; cursor:not-allowed; transform:none; box-shadow:none; }
+.btn-ghost { background:transparent; color:var(--text2); border:1.5px solid var(--border); }
+.btn-ghost:hover { border-color:var(--accent); color:var(--accent); }
+.btn-full { width:100%; justify-content:center; padding:14px; font-size:15px; border-radius:var(--r); }
+
+/* LOADING FINAL */
+#loading-final { display:none; flex-direction:column; align-items:center; text-align:center; padding:60px 20px; }
+.big-spin { width:48px; height:48px; border:3.5px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; margin:0 auto 18px; }
+#loading-final p { font-size:15px; font-weight:500; color:var(--text2); }
+#loading-final small { font-size:12px; color:var(--text3); margin-top:4px; display:block; }
+
+/* REZULTATE */
+.rez-wrap { display:none; }
+.r-header { background:linear-gradient(135deg,#1e3a8a,#1d6ef5); border-radius:var(--r-lg); padding:28px; margin-bottom:14px; color:white; position:relative; overflow:hidden; }
+.r-header::before { content:''; position:absolute; right:-40px; top:-40px; width:180px; height:180px; background:rgba(255,255,255,.05); border-radius:50%; }
+.r-eticheta { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; opacity:.65; margin-bottom:8px; }
+.r-boala    { font-family:'DM Serif Display',serif; font-size:28px; line-height:1.15; margin-bottom:6px; position:relative; z-index:1; }
+.r-prob-txt { font-size:14px; opacity:.8; margin-bottom:14px; position:relative; z-index:1; }
+.r-bar-track { height:6px; background:rgba(255,255,255,.2); border-radius:3px; position:relative; z-index:1; }
+.r-bar-fill  { height:100%; background:white; border-radius:3px; width:0%; transition:width 1.2s cubic-bezier(.4,0,.2,1); }
+.alte-diag { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+.alt-card  { background:var(--surface); border:1.5px solid var(--border); border-radius:var(--r); padding:16px; }
+.alt-rank  { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--text3); margin-bottom:6px; }
+.alt-boala { font-size:13.5px; font-weight:600; color:var(--text); margin-bottom:10px; line-height:1.3; }
+.alt-track { height:4px; background:var(--border); border-radius:2px; margin-bottom:5px; }
+.alt-fill  { height:100%; background:var(--accent); border-radius:2px; width:0%; transition:width 1.2s cubic-bezier(.4,0,.2,1); }
+.alt-prob  { font-size:12px; color:var(--text2); font-weight:600; }
+.nota { background:var(--amber-l); border:1px solid #fcd34d; border-radius:var(--r-sm); padding:14px 16px; font-size:13px; color:#92400e; line-height:1.5; margin-bottom:12px; }
+.btn-restart { width:100%; padding:12px; background:transparent; border:1.5px solid var(--border); border-radius:var(--r-sm); font-family:'DM Sans',sans-serif; font-size:14px; color:var(--text2); cursor:pointer; transition:all var(--t); }
+.btn-restart:hover { border-color:var(--accent); color:var(--accent); }
+
+.eroare-box { background:var(--red-l); border:1px solid #fca5a5; border-radius:var(--r-sm); padding:14px 16px; font-size:13px; color:var(--red); line-height:1.5; margin-bottom:12px; }
+
+/* Progress steps */
+.prog-steps-wrap {
+  display:flex; align-items:center; justify-content:center;
+  gap:0; margin-bottom:24px; padding:18px 10px 0;
+}
+.prog-step { display:flex; flex-direction:column; align-items:center; gap:6px; min-width:70px; }
+.ps-dot {
+  width:36px; height:36px; border-radius:50%;
+  background:var(--surface); border:2px solid var(--border2);
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:600; color:var(--text3);
+  transition:all .3s;
+}
+.prog-step.done .ps-dot  { background:var(--green); border-color:var(--green); color:white; }
+.prog-step.activ .ps-dot { background:var(--accent); border-color:var(--accent); color:white; box-shadow:0 0 0 4px var(--accent-l); }
+.prog-step span { font-size:11px; font-weight:500; color:var(--text3); text-align:center; }
+.prog-step.done span  { color:var(--text2); }
+.prog-step.activ span { color:var(--accent); font-weight:600; }
+.prog-line { flex:1; height:2px; background:var(--border); margin-bottom:18px; transition:background .3s; max-width:60px; }
+.prog-line.done { background:var(--green); }
+
+/* Chips categorii */
+.chip-cat-label {
+  font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em;
+  color:var(--text3); margin:16px 0 8px; display:flex; align-items:center; gap:8px;
+}
+.chip-cat-label:first-child { margin-top:0; }
+.chip-cat-label::after { content:''; flex:1; height:1px; background:var(--border); }
+.chips-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:4px; }
+
+.sym-chip {
+  display:inline-flex; align-items:center; gap:7px;
+  padding:8px 14px; border:1.5px solid var(--border);
+  border-radius:24px; font-size:13.5px; font-weight:500;
+  cursor:pointer; transition:all .15s; background:var(--surface);
+  color:var(--text2); user-select:none;
+}
+.sym-chip:hover { border-color:var(--accent); color:var(--accent); background:var(--accent-l); transform:translateY(-1px); }
+.sym-chip.on    { border-color:var(--accent); background:var(--accent-l); color:var(--accent); font-weight:600; }
+.sym-chip .chip-icon { font-size:16px; line-height:1; }
+
+@media(max-width:540px){
+  header{padding:0 16px;} .shell{padding:20px 12px 80px;} .card{padding:20px;}
+  .form-row,.alte-diag,.triage-grid{grid-template-columns:1fr;} .r-boala{font-size:22px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/></svg>
+    </div>
+    MedAssist
+  </div>
+  <div class="badge-warn">⚠️ Scop educațional</div>
+</header>
+
+<div class="shell">
+
+<!-- Faza 1: date -->
+<div class="faza activa" id="faza-1">
+
+  <!-- Progress bar sus -->
+  <div class="prog-steps-wrap">
+    <div class="prog-step activ" id="ps1-1"><div class="ps-dot">1</div><span>Date pacient</span></div>
+    <div class="prog-line"></div>
+    <div class="prog-step" id="ps1-2"><div class="ps-dot">2</div><span>Simptome</span></div>
+    <div class="prog-line"></div>
+    <div class="prog-step" id="ps1-3"><div class="ps-dot">3</div><span>Întrebări</span></div>
+    <div class="prog-line"></div>
+    <div class="prog-step" id="ps1-4"><div class="ps-dot">4</div><span>Diagnostic</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Bună ziua!</div>
+    <div class="card-sub">Câteva informații de bază pentru a personaliza analiza.</div>
+    <div class="form-row">
+      <div>
+        <span class="field-label">Vârsta</span>
+        <input type="number" class="input-num" id="varsta" min="0" max="120" value="30">
+      </div>
+      <div>
+        <span class="field-label">Sex biologic</span>
+        <div class="sex-row">
+          <button class="sex-btn on" id="btn-f" onclick="setSex('F',this)">♀ Feminin</button>
+          <button class="sex-btn"    id="btn-m" onclick="setSex('M',this)">♂ Masculin</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-row"><span></span>
+    <button class="btn btn-primary" onclick="mergi(2)">Continuă →</button>
+  </div>
+</div>
+
+<!-- Faza 2: simptome -->
+<div class="faza" id="faza-2">
+
+  <!-- Progress bar -->
+  <div class="prog-steps-wrap">
+    <div class="prog-step done"><div class="ps-dot">✓</div><span>Date pacient</span></div>
+    <div class="prog-line done"></div>
+    <div class="prog-step activ"><div class="ps-dot">2</div><span>Simptome</span></div>
+    <div class="prog-line"></div>
+    <div class="prog-step"><div class="ps-dot">3</div><span>Întrebări</span></div>
+    <div class="prog-line"></div>
+    <div class="prog-step"><div class="ps-dot">4</div><span>Diagnostic</span></div>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden">
+
+    <!-- Titlu -->
+    <div style="padding:24px 24px 16px">
+      <div class="card-title">Ce simți în principal?</div>
+      <div class="card-sub" style="margin-bottom:0">Selectează tot ce se aplică — poți alege mai multe.</div>
+    </div>
+
+    <!-- Bara cautare -->
+    <div style="padding:0 20px 14px">
+      <div class="search-box-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+        <input type="text" class="search-box" id="triage-search-box"
+               placeholder="Căutați un simptom..."
+               oninput="cautaInTriage(this.value)">
+      </div>
+      <div id="triage-search-results" style="display:none;flex-wrap:wrap;gap:7px;margin-top:10px"></div>
+    </div>
+
+    <!-- Chips pe categorii (scrollabile) -->
+    <div id="chips-container" style="padding:0 20px 16px;max-height:420px;overflow-y:auto;border-top:1px solid var(--border)">
+      <!-- generate dinamic de randeazaChips() -->
+    </div>
+
+    <!-- Sageti scroll -->
+    <div style="display:flex;justify-content:center;gap:8px;padding:10px 20px 12px;border-top:1px solid var(--border)">
+      <button onclick="scrollChips(-140)" class="btn btn-ghost" style="padding:6px 18px;font-size:12px">▲ Sus</button>
+      <button onclick="scrollChips(140)"  class="btn btn-ghost" style="padding:6px 18px;font-size:12px">▼ Jos</button>
+    </div>
+
+  </div>
+
+  <!-- Selector localizare durere (apare când selectezi Durere) -->
+  <div class="durere-expand" id="durere-expand">
+    <div class="durere-expand-title">📍 Unde te doare? <span style="font-weight:400;color:var(--text2)">(opțional)</span></div>
+    <input type="text" class="durere-search" id="durere-search" placeholder="Caută locație... ex: abdomen, genunchi"
+           oninput="filtreazaLocatii(this.value)">
+    <div id="durere-locatii"></div>
+    <div class="durere-zona-label">Intensitatea durerii (1 - 9):</div>
+    <div class="durere-chips" id="durere-intensitate">
+    </div>
+  </div>
+
+  <div class="triage-counter hidden" id="triage-counter">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+    <span id="triage-nr">0</span> simptome selectate
+  </div>
+
+  <div id="err-triage"></div>
+  <div class="nav-row" style="margin-top:12px">
+    <button class="btn btn-ghost" onclick="mergi(1)">← Înapoi</button>
+    <button class="btn btn-primary" id="btn-triage-ok" onclick="startSugestii()" disabled>Continuă →</button>
+  </div>
+</div>
+
+<!-- Faza 3: intrebari dinamice -->
+<div class="faza" id="faza-3">
+
+  <!-- Progress bar sus (faza 3) -->
+  <div class="prog-steps-wrap">
+    <div class="prog-step done"  id="ps3-1"><div class="ps-dot">✓</div><span>Date pacient</span></div>
+    <div class="prog-line done"></div>
+    <div class="prog-step done"  id="ps3-2"><div class="ps-dot">✓</div><span>Simptome</span></div>
+    <div class="prog-line done"></div>
+    <div class="prog-step activ" id="ps3-3"><div class="ps-dot">3</div><span>Întrebări</span></div>
+    <div class="prog-line"></div>
+    <div class="prog-step" id="ps3-4"><div class="ps-dot">4</div><span>Diagnostic</span></div>
+  </div>
+
+  <!-- Bara progres intrebari (inlocuieste ipotezele live) -->
+  <div class="card" id="card-progres">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px">
+      <div style="font-size:13px;font-weight:600;color:var(--text2);flex:1">Completare profil simptomatic</div>
+      <span style="font-size:13px;font-weight:700;color:var(--accent)" id="pct-prec">0%</span>
+    </div>
+    <div class="prog-bar" style="height:8px;border-radius:6px">
+      <div class="prog-fill" id="prog-fill" style="width:0%;border-radius:6px"></div>
+    </div>
+    <div style="margin-top:10px;font-size:12px;color:var(--text3)" id="progres-hint">
+      Răspunde la întrebările de mai jos pentru a crește precizia diagnosticului.
+    </div>
+  </div>
+
+  <!-- Bara simptome selectate -->
+  <div class="sel-bar" id="sel-bar"><span style="color:var(--text3);font-size:12px">Simptomele tale:</span></div>
+
+  <!-- Cautare libera -->
+  <div class="card" style="padding:16px 20px">
+    <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:10px">Caută simptom</div>
+    <div class="search-box-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+      <input type="text" class="search-box" id="search-box" placeholder="ex: febră, tuse, durere în gât..."
+             oninput="cautaSimptom(this.value)">
+    </div>
+  </div>
+  <div id="search-drop" class="search-results-drop"></div>
+
+  <!-- Containerul principal de întrebări -->
+  <div class="card" id="card-intrebari">
+    <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:12px;display:flex;align-items:center;gap:8px">
+      🔍 Întrebări sugerate de model
+      <span style="font-size:10px;font-weight:700;background:var(--accent);color:white;padding:2px 7px;border-radius:10px;animation:pulse 1.8s infinite" id="badge-nou">NOU</span>
+    </div>
+    <div id="intrebari-container">
+      <div class="loading-row"><div class="mini-spin"></div>Se calculează întrebările...</div>
+    </div>
+    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+      <button class="btn btn-ghost" style="font-size:12px;padding:7px 14px" onclick="maiMulteIntrebari()">
+        + Mai multe întrebări
+      </button>
+    </div>
+  </div>
+
+  <!-- Generare diagnostic -->
+  <div class="card" style="text-align:center">
+    <p style="font-size:13px;color:var(--text2);margin-bottom:12px">Ai răspuns la suficiente întrebări?</p>
+    <button class="btn btn-primary btn-full" onclick="getDiagnostic()">🔍 Generează diagnostic final</button>
+  </div>
+
+  <div class="nav-row" style="margin-top:0">
+    <button class="btn btn-ghost" onclick="mergi(2)">← Înapoi</button>
+    <span style="font-size:12px;color:var(--text3)" id="nr-total">0 simptome</span>
+  </div>
+</div>
+
+<!-- Loading final -->
+<div id="loading-final">
+  <div class="big-spin"></div>
+  <p>Se analizează simptomele...</p>
+  <small>TabNet procesează datele tale</small>
+</div>
+
+<!-- Rezultate -->
+<div class="rez-wrap" id="rezultate">
+
+  <!-- Progress bar faza 4 -->
+  <div class="prog-steps-wrap">
+    <div class="prog-step done"><div class="ps-dot">✓</div><span>Date pacient</span></div>
+    <div class="prog-line done"></div>
+    <div class="prog-step done"><div class="ps-dot">✓</div><span>Simptome</span></div>
+    <div class="prog-line done"></div>
+    <div class="prog-step done"><div class="ps-dot">✓</div><span>Întrebări</span></div>
+    <div class="prog-line done"></div>
+    <div class="prog-step activ"><div class="ps-dot">4</div><span>Diagnostic</span></div>
+  </div>
+
+  <!-- Diagnostic principal -->
+  <div class="r-header">
+    <div class="r-eticheta">Diagnostic principal</div>
+    <div class="r-boala"    id="r-boala">—</div>
+    <div class="r-prob-txt" id="r-prob-txt">—</div>
+    <div class="r-bar-track"><div class="r-bar-fill" id="r-bar-fill"></div></div>
+  </div>
+
+  <!-- Alternative -->
+  <div class="alte-diag">
+    <div class="alt-card">
+      <div class="alt-rank">Alternativă #2</div>
+      <div class="alt-boala" id="r2-boala">—</div>
+      <div class="alt-track"><div class="alt-fill" id="r2-fill"></div></div>
+      <div class="alt-prob"  id="r2-prob">—</div>
+    </div>
+    <div class="alt-card">
+      <div class="alt-rank">Alternativă #3</div>
+      <div class="alt-boala" id="r3-boala">—</div>
+      <div class="alt-track"><div class="alt-fill" id="r3-fill"></div></div>
+      <div class="alt-prob"  id="r3-prob">—</div>
+    </div>
+  </div>
+
+  <!-- Descriere boala generata de Claude -->
+  <div class="card" id="card-descriere" style="display:none">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <div style="width:36px;height:36px;background:var(--accent-l);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🩺</div>
+      <div>
+        <div style="font-size:15px;font-weight:600;color:var(--text)" id="desc-titlu">—</div>
+        <div style="font-size:12px;color:var(--text3)">Informații despre această afecțiune</div>
+      </div>
+    </div>
+
+    <!-- Loading descriere -->
+    <div id="desc-loading" style="display:flex;align-items:center;gap:10px;padding:12px 0;color:var(--text3);font-size:13px">
+      <div class="mini-spin"></div> Se generează descrierea medicală...
+    </div>
+
+    <!-- Continut descriere (populat dinamic) -->
+    <div id="desc-continut" style="display:none">
+
+      <div class="desc-sectiune" id="desc-manifestari">
+        <div class="desc-sectiune-titlu">📋 Cum se manifestă</div>
+        <div class="desc-sectiune-text" id="desc-manifestari-text"></div>
+      </div>
+
+      <div class="desc-sectiune" id="desc-actiuni">
+        <div class="desc-sectiune-titlu">✅ Ce poți face</div>
+        <div class="desc-sectiune-text" id="desc-actiuni-text"></div>
+      </div>
+
+      <div class="desc-sectiune" id="desc-atentie">
+        <div class="desc-sectiune-titlu">⚠️ Când să mergi urgent la medic</div>
+        <div class="desc-sectiune-text" id="desc-atentie-text"></div>
+      </div>
+
+    </div>
+
+    <!-- Eroare -->
+    <div id="desc-eroare" style="display:none;font-size:13px;color:var(--text3);padding:8px 0">
+      Nu s-a putut genera descrierea. Verificați conexiunea la internet.
+    </div>
+  </div>
+<!--
+   <div class="nota">⚠️ <strong>Notă:</strong> Rezultat generat de model AI pe date sintetice — scop exclusiv educațional. Consultați întotdeauna un medic specialist pentru diagnostic și tratament.</div>-->
+  <button class="btn-restart" onclick="restart()">↺ Consultație nouă</button>
+</div>
+
+</div><!-- /shell -->
+
+<style>
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.65}}
+
+/* Sectiuni descriere boala */
+.desc-sectiune {
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.desc-sectiune-titlu {
+  padding: 11px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+}
+.desc-sectiune-text {
+  padding: 14px 16px;
+  font-size: 13.5px;
+  color: var(--text);
+  line-height: 1.7;
+}
+.desc-sectiune-text ul {
+  margin: 6px 0 0 18px;
+}
+.desc-sectiune-text li {
+  margin-bottom: 5px;
+  color: var(--text2);
+}</style>
+
+<script>
+const API = 'http://localhost:8000';
+
+// State
+let faza        = 1;
+let sex         = 'F';
+let selectate   = new Set();      // toate codurile active
+let afisate     = new Set();      // coduri deja randate ca intrebari
+let simptomeMap = {};             // cod -> obiect simptom
+let numeMap     = {};             // cod -> string nume
+let debTimer    = null;
+let intensitate = null;           // 1-9 sau null (intensitate durere)
+
+// Simptome pe categorii — cod verificat in feature_columns
+const CATEGORII_SIMPTOME = {
+  'GENERALE': [
+    {cod:'E_91',  icon:'🌡️', text:'Febră'},
+    {cod:'E_94',  icon:'❄️', text:'Frisoane'},
+    {cod:'E_89',  icon:'😴', text:'Oboseală'},
+    {cod:'E_88',  icon:'🤕', text:'Slăbiciune generală'},
+    {cod:'E_162', icon:'⚖️', text:'Pierdere în greutate'},
+    {cod:'E_50',  icon:'🥵', text:'Transpirații nocturne'},
+    {cod:'E_76',  icon:'😵', text:'Amețeli'},
+    {cod:'E_82',  icon:'🫨', text:'Leșin'},
+    {cod:'E_175', icon:'🤒', text:'Stare generală alterată'},
+    {cod:'E_161', icon:'🍽️', text:'Pierdere apetit'},
+  ],
+  'DURERE': [
+    {cod:'E_53',  icon:'💢', text:'Durere (general)'},
+    {cod:'E_97',  icon:'🗣️', text:'Durere în gât'},
+    {cod:'E_14',  icon:'🫀', text:'Durere în piept'},
+    {cod:'E_144', icon:'💪', text:'Durere musculară'},
+  ],
+  'RESPIRATORII': [
+    {cod:'E_201', icon:'😮‍💨', text:'Tuse'},
+    {cod:'E_45',  icon:'🩸', text:'Tuse cu sânge'},
+    {cod:'E_77',  icon:'💦', text:'Tuse cu spută'},
+    {cod:'E_66',  icon:'🫁', text:'Dificultăți de respirație'},
+    {cod:'E_214', icon:'🌬️', text:'Respirație șuierătoare'},
+    {cod:'E_181', icon:'👃', text:'Nas înfundat / scurgeri'},
+  ],
+  'DIGESTIVE': [
+    {cod:'E_148', icon:'🤢', text:'Greață'},
+    {cod:'E_154', icon:'🤮', text:'Vărsături'},
+    {cod:'E_51',  icon:'🚽', text:'Diaree'},
+    {cod:'E_173', icon:'🫃', text:'Constipație'},
+    {cod:'E_172', icon:'💨', text:'Balonare'},
+    {cod:'E_140', icon:'🔥', text:'Arsuri stomacale'},
+    {cod:'E_9',   icon:'🫀', text:'Pierderea apetitului'},
+  ],
+  'PIELE': [
+    {cod:'E_129', icon:'🔴', text:'Erupții cutanate'},
+    {cod:'E_170', icon:'😤', text:'Mâncărime'},
+    {cod:'E_74',  icon:'🩺', text:'Roșeață piele'},
+    {cod:'E_165', icon:'🫧', text:'Umflături'},
+  ],
+  'NEUROLOGICE': [
+    {cod:'E_157', icon:'⚡', text:'Amorțeală / Furnicături'},
+    {cod:'E_39',  icon:'🌀', text:'Confuzie'},
+    {cod:'E_52',  icon:'👁️', text:'Vedere dublă / încețoșată'},
+    {cod:'E_16',  icon:'😰', text:'Anxietate'},
+    {cod:'E_80',  icon:'😶', text:'Depresie / tristețe'},
+  ],
+  'CARDIACE': [
+    {cod:'E_155', icon:'💓', text:'Palpitații'},
+    {cod:'E_75',  icon:'😤', text:'Sufocare'},
+    {cod:'E_114', icon:'😤', text:'Iritabilitate'},
+  ],
+  'ORL': [
+    {cod:'E_41',  icon:'👂', text:'Contact simptome similare'},
+    {cod:'E_219', icon:'🌙', text:'Simptome mai rele noaptea'},
+    {cod:'E_9',   icon:'🫀', text:'Ganglioni umflați'},
+  ],
+};
+
+// Lista redusa, pentru compatibilitate cu restul codului
+const TRIAGE = [
+  {cod:'E_91', icon:'🌡️', text:'Febră',               sub:'Temperatură ridicată'},
+  {cod:'E_89', icon:'😴', text:'Oboseală',             sub:'Constantă, somn neliniștitor'},
+  {cod:'E_201',icon:'😮‍💨',text:'Tuse',                sub:'Uscată sau productivă'},
+  {cod:'E_53', icon:'💢', text:'Durere',               sub:'Oriunde în corp'},
+  {cod:'E_66', icon:'🫁', text:'Dificultăți respiratorii', sub:'Respirație grea'},
+  {cod:'E_50', icon:'🥵', text:'Transpirații',         sub:'Inclusiv nocturne'},
+  {cod:'E_148',icon:'🤢', text:'Greață / Vărsături',    sub:'Disconfort gastric'},
+  {cod:'E_76', icon:'😵', text:'Amețeală',             sub:'Senzație de leșin'},
+  {cod:'E_155',icon:'💓', text:'Palpitații',           sub:'Bătăi rapide/neregulate'},
+  {cod:'E_94', icon:'❄️', text:'Frisoane',             sub:'Senzație de frig intens'},
+  {cod:'E_14', icon:'🫀', text:'Durere în piept',       sub:'Presiune sau jenă'},
+  {cod:'E_88', icon:'🤕', text:'Oboseală severă',      sub:'Blocat în pat'},
+];
+
+// Lista plata, pentru lookup rapid
+const TOATE_CHIPS = Object.values(CATEGORII_SIMPTOME).flat();
+
+// Randare triage
+function randeazaTriage() {
+  randeazaChips();
+}
+
+function randeazaChips() {
+  const cont = document.getElementById('chips-container');
+  if (!cont) return;
+  cont.innerHTML = Object.entries(CATEGORII_SIMPTOME).map(([cat, items]) => {
+    const unice = items.filter((it, idx, arr) => arr.findIndex(x => x.cod === it.cod) === idx);
+    const chips = unice.map(it => {
+      const on = selectate.has(it.cod) ? 'on' : '';
+      return `<span class="sym-chip ${on}" id="chip-${it.cod}" onclick="toggleChipTriage('${it.cod}',this)">
+        <span class="chip-icon">${it.icon}</span>${it.text}
+      </span>`;
+    }).join('');
+    return `<div class="chip-cat-label">${cat}</div>
+            <div class="chips-row">${chips}</div>`;
+  }).join('');
+}
+
+// Deschide/inchide sectiunea extinsa
+function toggleMoreSymptoms() {
+  const panel = document.getElementById('more-symp-panel');
+  const arrow = document.getElementById('arrow-more');
+  const isOpen = panel.style.display !== 'none';
+  panel.style.display = isOpen ? 'none' : 'block';
+  arrow.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+  if (!isOpen) randeazaChips(); // lazy init
+}
+
+function toggleChipTriage(cod, el) {
+  if (selectate.has(cod)) {
+    selectate.delete(cod);
+    el.classList.remove('on');
+    if (cod === 'E_53') showDurere(false);
+  } else {
+    selectate.add(cod);
+    el.classList.add('on');
+    if (cod === 'E_53') showDurere(true);
+  }
+  updateTriageCounter();
+  updateSelBar();
+}
+
+function scrollChips(delta) {
+  const cont = document.getElementById('chips-container');
+  if (cont) cont.scrollTop += delta;
+}
+
+// Filtrare chips dupa text
+function cautaInTriage(q) {
+  const res  = document.getElementById('triage-search-results');
+  const box  = document.getElementById('chips-container');
+  if (!q.trim()) {
+    res.style.display = 'none'; res.innerHTML = '';
+    box.style.display = 'block';
+    return;
+  }
+  box.style.display = 'none';
+  const matches = TOATE_CHIPS.filter(it => it.text.toLowerCase().includes(q.toLowerCase()));
+  if (!matches.length) {
+    res.style.display = 'flex';
+    res.innerHTML = `<p style="color:var(--text3);font-size:13px;padding:6px 0">Niciun simptom găsit.</p>`;
+    return;
+  }
+  res.style.display = 'flex';
+  res.innerHTML = matches.map(it => {
+    const on = selectate.has(it.cod) ? 'on' : '';
+    return `<span class="sym-chip ${on}" id="schip-${it.cod}" onclick="toggleChipSearch('${it.cod}',this)">
+      <span class="chip-icon">${it.icon}</span>${it.text}
+    </span>`;
+  }).join('');
+}
+
+function toggleChipSearch(cod, el) {
+  if (selectate.has(cod)) {
+    selectate.delete(cod);
+    el.classList.remove('on');
+    document.getElementById('chip-'+cod)?.classList.remove('on');
+    document.getElementById('tb-'+cod)?.classList.remove('on');
+    if (cod === 'E_53') showDurere(false);
+  } else {
+    selectate.add(cod);
+    el.classList.add('on');
+    document.getElementById('chip-'+cod)?.classList.add('on');
+    document.getElementById('tb-'+cod)?.classList.add('on');
+    if (cod === 'E_53') showDurere(true);
+  }
+  updateTriageCounter();
+  updateSelBar();
+}
+const LOCATII = {
+  'Abdomen':[
+    {cod:'E_55_V_197',ro:'Epigastric (mijloc sus)'},{cod:'E_55_V_187',ro:'Burtă (general)'},
+    {cod:'E_55_V_103',ro:'Hipocondru dreapta (sub coastă dreapta)'},{cod:'E_55_V_104',ro:'Hipocondru stânga'},
+    {cod:'E_55_V_84', ro:'Flanc dreapta'},{cod:'E_55_V_85',ro:'Flanc stânga'},
+    {cod:'E_55_V_87', ro:'Fosă iliacă dreapta (jos dreapta)'},{cod:'E_55_V_88',ro:'Fosă iliacă stânga'},
+    {cod:'E_55_V_16', ro:'Inghinal dreapta'},{cod:'E_55_V_17',ro:'Inghinal stânga'},
+  ],
+  'Piept & Torace':[
+    {cod:'E_55_V_101',ro:'Piept superior'},{cod:'E_55_V_29',ro:'Piept inferior'},
+    {cod:'E_55_V_55', ro:'Piept dreapta'},{cod:'E_55_V_56',ro:'Piept stânga'},
+    {cod:'E_55_V_170',ro:'Spate toracic dreapta'},{cod:'E_55_V_171',ro:'Spate toracic stânga'},
+    {cod:'E_55_V_194',ro:'Umăr dreapta'},{cod:'E_55_V_195',ro:'Umăr stânga'},
+  ],
+  'Cap & Gât':[
+    {cod:'E_55_V_89', ro:'Frunte'},{cod:'E_55_V_124',ro:'Occiput (spatele capului)'},
+    {cod:'E_55_V_53', ro:'Gât dreapta'},{cod:'E_55_V_54',ro:'Gât stânga'},
+    {cod:'E_55_V_121',ro:'Maxilar'},{cod:'E_55_V_129',ro:'Ureche dreapta'},
+    {cod:'E_55_V_130',ro:'Ureche stânga'},
+  ],
+  'Spate':[
+    {cod:'E_55_V_40',ro:'Coloana lombară (spate jos)'},{cod:'E_55_V_39',ro:'Coloana toracică'},
+    {cod:'E_55_V_38',ro:'Coloana cervicală'},{cod:'E_55_V_37',ro:'Coccis'},
+    {cod:'E_55_V_82',ro:'Fesă dreapta'},{cod:'E_55_V_83',ro:'Fesă stânga'},
+  ],
+  'Braț & Mână':[
+    {cod:'E_55_V_27',ro:'Antebraț dreapta'},{cod:'E_55_V_28',ro:'Antebraț stânga'},
+    {cod:'E_55_V_45',ro:'Cot dreapta'},{cod:'E_55_V_46',ro:'Cot stânga'},
+    {cod:'E_55_V_142',ro:'Palmă dreapta'},{cod:'E_55_V_143',ro:'Palmă stânga'},
+  ],
+  'Picior':[
+    {cod:'E_55_V_99', ro:'Șold dreapta'},{cod:'E_55_V_100',ro:'Șold stânga'},
+    {cod:'E_55_V_51', ro:'Coapsă dreapta'},{cod:'E_55_V_52',ro:'Coapsă stânga'},
+    {cod:'E_55_V_92', ro:'Genunchi dreapta'},{cod:'E_55_V_93',ro:'Genunchi stânga'},
+    {cod:'E_55_V_119',ro:'Gambă dreapta'},{cod:'E_55_V_120',ro:'Gambă stânga'},
+    {cod:'E_55_V_34', ro:'Gleznă dreapta'},{cod:'E_55_V_35',ro:'Gleznă stânga'},
+  ],
+};
+const TOATE_LOC = Object.entries(LOCATII).flatMap(([z,its])=>its.map(i=>({...i,zona:z})));
+
+// INIT
+async function init() {
+  randeazaTriage();
+  try {
+    const r = await fetch(API + '/api/evidences');
+    if (!r.ok) throw new Error('HTTP '+r.status);
+    const d = await r.json();
+    d.simptome.forEach(s => { simptomeMap[s.cod]=s; numeMap[s.cod]=s.nume; });
+  } catch(e) {
+    document.getElementById('err-triage').innerHTML =
+      `<div class="eroare-box">⚠️ Backend indisponibil (${e.message}). Pornește <code>python app.py</code>.</div>`;
+  }
+}
+
+// Navigare
+function mergi(f) {
+  document.getElementById('faza-'+faza)?.classList.remove('activa');
+  faza = f;
+  document.getElementById('faza-'+f)?.classList.add('activa');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function setSex(s,btn){
+  sex=s;
+  document.querySelectorAll('.sex-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+// TRIAGE (randeazaTriage e definita mai sus)
+
+function toggleTriage(cod, btn){
+  toggleChipTriage(cod, btn);
+}
+
+function updateTriageCounter(){
+  const n = selectate.size;
+  document.getElementById('triage-nr').textContent = n;
+  document.getElementById('triage-counter').classList.toggle('hidden', n === 0);
+  document.getElementById('btn-triage-ok').disabled = n === 0;
+}
+
+// Durere: locatii + intensitate
+function showDurere(v){
+  const el=document.getElementById('durere-expand');
+  if(v){
+    el.classList.add('vis');
+    randeazaLocatii('');
+    randeazaIntensitate();
+  } else {
+    el.classList.remove('vis');
+    TOATE_LOC.forEach(i=>selectate.delete(i.cod));
+    if(intensitate!==null){ selectate.delete('E_53_INT_'+intensitate); intensitate=null; }
+    document.getElementById('durere-search').value='';
+    updateTriageCounter();
+  }
+}
+function randeazaIntensitate(){
+  const c=document.getElementById('durere-intensitate');
+  c.innerHTML = Array.from({length:9},(_,i)=>i+1).map(n=>{
+    const on = intensitate===n ? 'on' : '';
+    return `<span class="durere-chip ${on}" id="dint-${n}" onclick="selecteazaIntensitate(${n})">${n}</span>`;
+  }).join('');
+}
+function selecteazaIntensitate(n){
+  if(intensitate!==null) selectate.delete('E_53_INT_'+intensitate);
+  intensitate = (intensitate===n) ? null : n;
+  if(intensitate!==null) selectate.add('E_53_INT_'+intensitate);
+  randeazaIntensitate();
+  updateTriageCounter();
+  updateSelBar();
+}
+function randeazaLocatii(q){
+  const c=document.getElementById('durere-locatii');
+  const items = q ? TOATE_LOC.filter(i=>i.ro.toLowerCase().includes(q.toLowerCase()))
+                  : null;
+  if(items){
+    c.innerHTML = items.length
+      ? `<div class="durere-chips">${items.map(chipLoc).join('')}</div>`
+      : `<p style="color:var(--text3);font-size:12px">Nicio locație găsită.</p>`;
+  } else {
+    c.innerHTML = Object.entries(LOCATII).map(([z,its])=>
+      `<div class="durere-zona-label">${z}</div><div class="durere-chips">${its.map(chipLoc).join('')}</div>`
+    ).join('');
+  }
+}
+function chipLoc(it){
+  const on=selectate.has(it.cod)?'on':'';
+  return `<span class="durere-chip ${on}" id="dloc-${it.cod}" onclick="toggleLoc('${it.cod}',this)">${it.ro}</span>`;
+}
+function toggleLoc(cod,el){
+  if(selectate.has(cod)){selectate.delete(cod);el.classList.remove('on');}
+  else{selectate.add(cod);el.classList.add('on'); if(!selectate.has('E_53')){selectate.add('E_53');document.getElementById('tb-E_53')?.classList.add('on');}}
+  updateTriageCounter(); updateSelBar();
+}
+function filtreazaLocatii(v){ randeazaLocatii(v); }
+
+// FAZA 3 — start
+async function startSugestii(){
+  // IMPORTANT: afisate contine doar ce a fost randат ca intrebare in UI
+  // NU include simptomele din pagina 2 — acestea sunt trimise ca `simptome`
+  // si folosite de model pentru a calcula ce sa sugereze
+  afisate.clear();
+  mergi(3);
+  updateSelBar();
+  await cereIntrebari(false);
+}
+
+// Cerere /api/suggest (runda initiala sau mai multe)
+async function cereIntrebari(append){
+  const cont = document.getElementById('intrebari-container');
+  if(!append) cont.innerHTML = `<div class="loading-row"><div class="mini-spin"></div>Se calculează întrebările...</div>`;
+  else        cont.insertAdjacentHTML('beforeend',`<div class="loading-row" id="load-more"><div class="mini-spin"></div>Se caută mai multe...</div>`);
+
+  try{
+    const r = await fetch(API+'/api/suggest',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({varsta:varsta(), sex, simptome:[...selectate], excluse:[...afisate], n:10})
+    });
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const d = await r.json();
+    document.getElementById('load-more')?.remove();
+    updateLive(d.boli_curente);
+    randeazaIntrebari(d.sugestii, append, cont, null);
+  } catch(e){
+    document.getElementById('load-more')?.remove();
+    const err=`<div class="eroare-box">⚠️ ${e.message}</div>`;
+    if(append) cont.insertAdjacentHTML('beforeend',err); else cont.innerHTML=err;
+  }
+}
+
+// Cerere /api/followup (5 intrebari noi dupa un DA)
+async function cereFollowUp(codSimptom, parentEl){
+  const bloc = document.createElement('div');
+  bloc.className = 'followup-bloc';
+  bloc.innerHTML = `<div class="followup-label">Întrebări suplimentare</div>
+    <div class="loading-row" id="flu-load"><div class="mini-spin"></div>Se generează...</div>`;
+  parentEl.insertAdjacentElement('afterend', bloc);
+
+  try{
+    const r = await fetch(API+'/api/followup',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({varsta:varsta(), sex, simptome:[...selectate], simptom_nou:codSimptom, excluse:[...afisate], n:5})
+    });
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const d = await r.json();
+    bloc.querySelector('#flu-load')?.remove();
+    updateLive(d.boli_curente);
+    randeazaIntrebari(d.sugestii, false, bloc, null);
+  } catch(e){
+    bloc.querySelector('#flu-load')?.remove();
+    bloc.insertAdjacentHTML('beforeend',`<div class="eroare-box">⚠️ ${e.message}</div>`);
+  }
+}
+
+async function maiMulteIntrebari(){ await cereIntrebari(true); }
+
+// Randare intrebari
+function randeazaIntrebari(sugestii, append, container, insertAfter){
+  const noi = (sugestii||[]).filter(s=>!afisate.has(s.cod));
+
+  if(noi.length===0){
+    const msg=`<p style="color:var(--text3);font-size:13px;padding:10px 0;text-align:center">✓ Nicio întrebare nouă.</p>`;
+    if(append) container.insertAdjacentHTML('beforeend',msg); else container.innerHTML=msg;
+    return;
+  }
+
+  // Separam simptome de antecedente
+  const simpt = noi.filter(s=>!s.is_antecedent);
+  const ante  = noi.filter(s=> s.is_antecedent);
+
+  let html = simpt.map(s=>htmlIntrebare(s)).join('');
+  if(ante.length){
+    html += `<div class="sep-ant">Antecedente medicale</div>`;
+    html += ante.map(s=>htmlIntrebare(s)).join('');
+  }
+
+  if(append)       container.insertAdjacentHTML('beforeend', html);
+  else if(insertAfter) insertAfter.insertAdjacentHTML('afterend', html);
+  else             container.innerHTML = html;
+
+  noi.forEach(s=>afisate.add(s.cod));
+  updateNrTotal();
+}
+
+function htmlIntrebare(s){
+  const tip = s.tip;
+  const tagLabel = s.is_antecedent ? 'antecedent' : 'simptom';
+
+  let detail = '';
+  if(tip==='C'){
+    const opts = s.optiuni.map(o=>`<option value="${s.cod}_${o.cod}">${o.label}</option>`).join('');
+    detail = `<div class="q-detail">
+      <select class="q-select" onchange="selectCategorial('${s.cod}',this)">
+        <option value="">— Selectează —</option>${opts}
+      </select></div>`;
+  } else if(tip==='M'){
+    const chips = s.optiuni.map(o=>
+      `<span class="chip" onclick="toggleChip('${s.cod}','${o.cod}',this)">${o.label}</span>`
+    ).join('');
+    detail = `<div class="q-detail"><div class="q-chips">${chips}</div></div>`;
+  }
+
+  return `<div class="q-card" id="qc-${s.cod}">
+    <div class="q-header">
+      <div class="q-circle" id="qcir-${s.cod}">?</div>
+      <span class="q-name">${s.nume}</span>
+      <span class="q-tag">${tagLabel}</span>
+    </div>
+    <div class="q-da-nu">
+      <button id="qda-${s.cod}" onclick="raspundeBinar('${s.cod}',true,this)">
+        ✓ Da
+      </button>
+      <button id="qnu-${s.cod}" onclick="raspundeBinar('${s.cod}',false,this)">
+        ✗ Nu
+      </button>
+    </div>
+    ${detail}
+  </div>`;
+}
+
+// Toggle raspunsuri
+async function raspundeBinar(cod, da, btn){
+  const card  = document.getElementById('qc-'+cod);
+  const daBtn = document.getElementById('qda-'+cod);
+  const nuBtn = document.getElementById('qnu-'+cod);
+  const circ  = document.getElementById('qcir-'+cod);
+
+  // Reset stare anterioara
+  daBtn.classList.remove('da'); nuBtn.classList.remove('nu');
+  card.classList.remove('r-da','r-nu');
+
+  // Sterge follow-up anterior
+  let nextEl = card.nextElementSibling;
+  while(nextEl && nextEl.classList.contains('followup-bloc')){
+    const toDelete = nextEl;
+    nextEl = nextEl.nextElementSibling;
+    toDelete.querySelectorAll('.q-card').forEach(qc=>{
+      const cod2 = qc.id.replace('qc-','');
+      selectate.delete(cod2); afisate.delete(cod2);
+    });
+    toDelete.remove();
+  }
+
+  if(da){
+    selectate.add(cod);
+    btn.classList.add('da');
+    card.classList.add('r-da');
+    if(circ){ circ.textContent='✓'; circ.style.background='var(--accent)'; circ.style.color='white'; circ.style.borderColor='var(--accent)'; }
+    await cereFollowUp(cod, card);
+  } else {
+    selectate.delete(cod);
+    [...selectate].forEach(c=>{ if(c.startsWith(cod+'_V_')) selectate.delete(c); });
+    btn.classList.add('nu');
+    card.classList.add('r-nu');
+    if(circ){ circ.textContent='✗'; circ.style.background='var(--red-l)'; circ.style.color='var(--red)'; circ.style.borderColor='var(--border2)'; }
+  }
+
+  updateSelBar(); updateNrTotal(); recalcLive();
+}
+
+function selectCategorial(cod, sel){
+  [...selectate].forEach(c=>{if(c.startsWith(cod+'_V_')) selectate.delete(c);});
+  if(sel.value) selectate.add(sel.value);
+  updateSelBar(); updateNrTotal(); recalcLive();
+}
+
+function toggleChip(cod, valCod, el){
+  const cheie = cod+'_V_'+valCod;
+  if(selectate.has(cheie)){selectate.delete(cheie); el.classList.remove('on');}
+  else{selectate.add(cheie); el.classList.add('on');}
+  // Sincronizam starea cardului parinte
+  const areChip=[...selectate].some(c=>c.startsWith(cod+'_V_'));
+  const card=document.getElementById('qc-'+cod);
+  if(card){ card.classList.toggle('r-da', areChip); card.classList.toggle('r-nu',!areChip&&document.getElementById('qnu-'+cod)?.classList.contains('nu')); }
+  updateSelBar(); updateNrTotal(); recalcLive();
+}
+
+// Cautare libera
+function cautaSimptom(q){
+  const drop = document.getElementById('search-drop');
+
+  if(!q.trim()){
+    drop.classList.remove('vis');
+    drop.innerHTML = '';
+    return;
+  }
+
+  const rez = Object.values(simptomeMap)
+    .filter(s => s.nume.toLowerCase().includes(q.toLowerCase()))
+    .slice(0, 8);
+
+  drop.classList.add('vis');
+
+  if(!rez.length){
+    drop.innerHTML = `<div class="card" style="padding:16px 20px;text-align:center;color:var(--text3);font-size:14px">
+      Niciun simptom găsit pentru „${q}"
+    </div>`;
+    return;
+  }
+
+  // Header cu nr rezultate + buton stergere
+  const header = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;padding:0 2px">
+    <span style="font-size:12px;color:var(--text3);font-weight:500">${rez.length} rezultate pentru „${q}"</span>
+    <button onclick="stergeSearch()" style="background:none;border:none;cursor:pointer;font-size:13px;color:var(--text3);padding:2px 6px;border-radius:6px" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='none'">✕ Șterge</button>
+  </div>`;
+
+  // Carduri rezultate — exact acelasi format ca htmlIntrebare
+  const carduri = rez.map(s => {
+    const ales    = selectate.has(s.cod) || [...selectate].some(c => c.startsWith(s.cod + '_V_'));
+    const tagLabel = s.is_antecedent ? 'antecedent' : 'simptom';
+    const circIcon = ales ? '✓' : '?';
+    const cardCls  = ales ? 'r-da' : '';
+    const daCls    = ales ? 'da' : '';
+
+    return `<div class="q-card ${cardCls}" id="src-${s.cod}">
+      <div class="q-header">
+        <div class="q-circle ${ales?'q-circle-da':''}" id="scir-${s.cod}" style="${ales?'background:var(--accent);border-color:var(--accent);color:white':''}">${circIcon}</div>
+        <span class="q-name">${s.nume}</span>
+        <span class="q-tag">${tagLabel}</span>
+      </div>
+      <div class="q-da-nu">
+        <button id="sda-${s.cod}" class="${daCls}"
+          onclick="toggleSearchDa('${s.cod}', true)">✓ Da</button>
+        <button id="snu-${s.cod}"
+          onclick="toggleSearchDa('${s.cod}', false)">✗ Nu</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  drop.innerHTML = header + carduri;
+}
+
+function stergeSearch(){
+  document.getElementById('search-box').value = '';
+  const drop = document.getElementById('search-drop');
+  drop.classList.remove('vis');
+  drop.innerHTML = '';
+}
+
+async function toggleSearchDa(cod, da){
+  const card  = document.getElementById('src-'+cod);
+  const daBtn = document.getElementById('sda-'+cod);
+  const nuBtn = document.getElementById('snu-'+cod);
+  const circ  = document.getElementById('scir-'+cod);
+
+  // Reset
+  daBtn?.classList.remove('da');
+  nuBtn?.classList.remove('nu');
+  card?.classList.remove('r-da','r-nu');
+  if(circ) circ.textContent = '?';
+
+  if(da){
+    selectate.add(cod);
+    daBtn?.classList.add('da');
+    card?.classList.add('r-da');
+    if(circ) circ.textContent = '✓';
+
+    // Adaugam in lista principala daca nu e deja acolo
+    if(!afisate.has(cod)){
+      const s = simptomeMap[cod];
+      if(s){
+        afisate.add(cod);
+        const cont = document.getElementById('intrebari-container');
+        cont.insertAdjacentHTML('afterbegin', htmlIntrebare(s));
+        // Marcam DA in lista principala
+        setTimeout(()=>{
+          document.getElementById('qda-'+cod)?.classList.add('da');
+          document.getElementById('qc-'+cod)?.classList.add('r-da');
+          const qcirc = document.getElementById('qcir-'+cod);
+          if(qcirc) qcirc.textContent='✓';
+        }, 50);
+      }
+      // Follow-up dupa cardul din lista principala
+      const mainCard = document.getElementById('qc-'+cod) || cont?.firstElementChild;
+      if(mainCard) await cereFollowUp(cod, mainCard);
+    }
+  } else {
+    selectate.delete(cod);
+    [...selectate].forEach(c=>{ if(c.startsWith(cod+'_V_')) selectate.delete(c); });
+    nuBtn?.classList.add('nu');
+    card?.classList.add('r-nu');
+    if(circ) circ.textContent = '✗';
+    // Reset si in lista principala
+    document.getElementById('qc-'+cod)?.classList.remove('r-da');
+    document.getElementById('qc-'+cod)?.classList.add('r-nu');
+    document.getElementById('qda-'+cod)?.classList.remove('da');
+    document.getElementById('qnu-'+cod)?.classList.add('nu');
+  }
+  updateSelBar(); updateNrTotal(); recalcLive();
+}
+
+function toggleDinSearch(cod){ toggleSearchDa(cod, !selectate.has(cod)); }
+
+// Live update
+function recalcLive(){
+  clearTimeout(debTimer);
+  debTimer = setTimeout(async ()=>{
+    try{
+      const r = await fetch(API+'/api/suggest',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({varsta:varsta(), sex, simptome:[...selectate], excluse:[...afisate], n:0})
+      });
+      if(!r.ok) return;
+      const d = await r.json();
+      updateLive(d.boli_curente);
+    }catch(_){}
+  }, 700);
+}
+
+function updateLive(boli){
+  if (!boli?.length) return;
+  const probModel = boli[0]?.probabilitate || 0;
+  const nSimptome = selectate.size;
+  const factor    = Math.min(1.0, nSimptome / 10.0);
+  const pct       = Math.round(probModel * factor);
+
+  document.getElementById('pct-prec').textContent = pct + '%';
+  setTimeout(() => { document.getElementById('prog-fill').style.width = pct + '%'; }, 60);
+
+  const hint = document.getElementById('progres-hint');
+  if (hint) {
+    if (pct < 40)       hint.textContent = 'Răspunde la mai multe întrebări pentru un diagnostic precis.';
+    else if (pct < 70)  hint.textContent = 'Bine! Continuă să răspunzi pentru a crește precizia.';
+    else if (pct < 90)  hint.textContent = 'Foarte bine! Poți genera diagnosticul sau continua.';
+    else                hint.textContent = 'Profil complet. Poți genera diagnosticul final.';
+  }
+}
+
+// Bara simptome selectate
+function updateSelBar(){
+  const bar = document.getElementById('sel-bar');
+  const tags=[...selectate].map(cod=>{
+    if(cod.includes('_INT_')) return {cod, label:'Intensitate: '+cod.split('_INT_')[1]};
+    const cb = cod.includes('_V_')?cod.split('_V_')[0]:cod;
+    const t  = TRIAGE.find(x=>x.cod===cb);
+    const loc= TOATE_LOC.find(x=>x.cod===cod);
+    const label = loc ? loc.ro : (t ? t.text : (numeMap[cb]||cb));
+    return {cod, label};
+  }).map(({cod,label})=>
+    `<span class="sel-tag">${label.length>35?label.slice(0,35)+'…':label}
+      <button onclick="eliminaSel('${cod}')">×</button></span>`
+  ).join('');
+  bar.innerHTML=`<span style="color:var(--text3);font-size:12px;flex-shrink:0">${selectate.size} selectate:</span> ${tags||'<span style="color:var(--text3)">—</span>'}`;
+}
+
+function eliminaSel(cod){
+  selectate.delete(cod);
+  if(cod.includes('_INT_')){
+    intensitate=null;
+    randeazaIntensitate();
+    updateSelBar(); updateNrTotal(); recalcLive();
+    return;
+  }
+  const cb = cod.includes('_V_')?cod.split('_V_')[0]:cod;
+  document.getElementById('qc-'+cb)?.classList.remove('r-da','r-nu');
+  document.getElementById('qda-'+cb)?.classList.remove('da');
+  document.getElementById('qnu-'+cb)?.classList.remove('nu');
+  document.getElementById('tb-'+cod)?.classList.remove('on');
+  document.getElementById('dloc-'+cod)?.classList.remove('on');
+  updateSelBar(); updateNrTotal(); recalcLive();
+}
+
+function updateNrTotal(){ document.getElementById('nr-total').textContent = selectate.size+' simptome'; }
+function varsta(){ return parseInt(document.getElementById('varsta').value)||30; }
+
+// Diagnostic final
+async function getDiagnostic(){
+  if(selectate.size===0){ alert('Selectează cel puțin un simptom.'); return; }
+  document.getElementById('faza-3').style.display='none';
+  document.getElementById('loading-final').style.display='flex';
+  document.getElementById('loading-final').style.flexDirection='column';
+  document.getElementById('loading-final').style.alignItems='center';
+  document.getElementById('rezultate').style.display='none';
+  try{
+    const r = await fetch(API+'/api/predict',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({varsta:varsta(), sex, simptome:[...selectate]})
+    });
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const d = await r.json();
+    document.getElementById('loading-final').style.display='none';
+    afiseazaRez(d.rezultate);
+  }catch(e){
+    document.getElementById('loading-final').style.display='none';
+    document.getElementById('faza-3').style.display='block';
+    alert('Eroare: '+e.message);
+  }
+}
+
+function afiseazaRez(rez){
+  document.getElementById('rezultate').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(!rez?.length) return;
+  const[r1,r2,r3]=rez;
+
+  document.getElementById('r-boala').textContent    = r1.boala_ro||r1.boala||'—';
+  document.getElementById('r-prob-txt').textContent = `Probabilitate: ${r1.probabilitate}%`;
+  setTimeout(()=>{ document.getElementById('r-bar-fill').style.width=r1.probabilitate+'%'; },100);
+
+  if(r2){ document.getElementById('r2-boala').textContent=r2.boala_ro||r2.boala||'—'; document.getElementById('r2-prob').textContent=r2.probabilitate+'%'; setTimeout(()=>{document.getElementById('r2-fill').style.width=r2.probabilitate+'%';},200); }
+  if(r3){ document.getElementById('r3-boala').textContent=r3.boala_ro||r3.boala||'—'; document.getElementById('r3-prob').textContent=r3.probabilitate+'%'; setTimeout(()=>{document.getElementById('r3-fill').style.width=r3.probabilitate+'%';},300); }
+
+  genereazaDescriere(r1.boala, r1.boala_ro || r1.boala, r1.probabilitate);
+}
+
+// Descriere medicala (via /api/descriere)
+async function genereazaDescriere(boalaEn, boalaRo, probabilitate) {
+  const card = document.getElementById('card-descriere');
+  card.style.display = 'block';
+  document.getElementById('desc-titlu').textContent = boalaRo;
+  document.getElementById('desc-loading').style.display  = 'flex';
+  document.getElementById('desc-continut').style.display = 'none';
+  document.getElementById('desc-eroare').style.display   = 'none';
+
+  const varstaVal = parseInt(document.getElementById('varsta').value) || 30;
+
+  try {
+    const r = await fetch(API + '/api/descriere', {
+      method:  'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        boala_en:       boalaEn,
+        boala_ro:       boalaRo,
+        probabilitate:  probabilitate,
+        varsta:         varstaVal,
+        sex:            sex,
+      })
+    });
+
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+
+    if (d.eroare) throw new Error(d.eroare);
+
+    // Manifestari
+    document.getElementById('desc-manifestari-text').textContent = d.manifestari || '—';
+
+    // Actiuni
+    document.getElementById('desc-actiuni-text').innerHTML =
+      '<ul>' + (d.actiuni || []).map(a => `<li>${a}</li>`).join('') + '</ul>';
+
+    // Atentie
+    document.getElementById('desc-atentie-text').innerHTML =
+      '<ul>' + (d.atentie || []).map(a => `<li>${a}</li>`).join('') + '</ul>';
+
+    document.getElementById('desc-loading').style.display  = 'none';
+    document.getElementById('desc-continut').style.display = 'block';
+
+  } catch(e) {
+    document.getElementById('desc-loading').style.display = 'none';
+    const errEl = document.getElementById('desc-eroare');
+    errEl.textContent = 'Nu s-a putut genera descrierea: ' + e.message;
+    errEl.style.display = 'block';
+    console.error('Eroare descriere:', e);
+  }
+}
+
+function restart(){
+  selectate.clear(); afisate.clear(); sex='F'; intensitate=null;
+  document.getElementById('varsta').value='30';
+  document.querySelectorAll('.sex-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('btn-f').classList.add('on');
+  document.getElementById('triage-counter').classList.add('hidden');
+  document.getElementById('btn-triage-ok').disabled=true;
+  document.getElementById('intrebari-container').innerHTML='';
+  document.getElementById('prog-fill').style.width='0%';
+  document.getElementById('pct-prec').textContent='0%';
+  document.getElementById('search-box').value='';
+  stergeSearch();
+  document.querySelectorAll('.sym-chip').forEach(c=>c.classList.remove('on'));
+  const tsb = document.getElementById('triage-search-box');
+  if(tsb){ tsb.value=''; cautaInTriage(''); }
+  ['r-bar-fill','r2-fill','r3-fill'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.width='0%';});
+  document.getElementById('rezultate').style.display='none';
+  document.getElementById('loading-final').style.display='none';
+  const cardDesc = document.getElementById('card-descriere');
+  if(cardDesc) cardDesc.style.display='none';
+  document.getElementById('faza-3').style.display='';
+  showDurere(false);
+  randeazaTriage();
+  mergi(1);
+}
+
+init();
+</script>
+</body>
+</html>

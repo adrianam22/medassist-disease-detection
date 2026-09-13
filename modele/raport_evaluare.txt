@@ -1,0 +1,67 @@
+Model: TabNet cu Symptom Dropout Augmentation
+Best val_accuracy (epoca 41): 96.557%
+
+Accuracy  (test complet): 99.72%
+F1-score  (test complet): 99.72%
+
+Accuracy pe subseturi mici:
+  3 simptome: 28.89%
+  5 simptome: 45.22%
+  8 simptome: 64.97%
+  12 simptome: 79.02%
+
+                                          precision    recall  f1-score   support
+
+     Acute COPD exacerbation / infection      1.000     1.000     1.000      2153
+                Acute dystonic reactions      1.000     0.999     1.000      3302
+                        Acute laryngitis      0.996     0.995     0.995      3217
+                      Acute otitis media      1.000     1.000     1.000      3516
+                   Acute pulmonary edema      1.000     1.000     1.000      2598
+                    Acute rhinosinusitis      0.979     0.874     0.923      1829
+                      Allergic sinusitis      1.000     1.000     1.000      2411
+                             Anaphylaxis      1.000     1.000     1.000      3799
+                                  Anemia      1.000     1.000     1.000      6842
+                     Atrial fibrillation      0.999     1.000     1.000      2831
+                               Boerhaave      1.000     0.999     1.000      2083
+                          Bronchiectasis      0.999     0.999     0.999      2454
+                           Bronchiolitis      0.972     0.972     0.972        36
+                              Bronchitis      1.000     1.000     1.000      3594
+Bronchospasm / acute asthma exacerbation      1.000     0.999     1.000      2222
+                                  Chagas      1.000     1.000     1.000      1077
+                  Chronic rhinosinusitis      0.921     0.987     0.953      2747
+                        Cluster headache      1.000     0.999     1.000      2825
+                                   Croup      1.000     0.988     0.994       344
+                                   Ebola      1.000     0.980     0.990       100
+                            Epiglottitis      1.000     1.000     1.000      2364
+                                    GERD      1.000     1.000     1.000      3543
+                 Guillain-Barré syndrome      1.000     1.000     1.000      2601
+                 HIV (initial infection)      1.000     1.000     1.000      3919
+                               Influenza      1.000     1.000     1.000      3554
+                         Inguinal hernia      1.000     1.000     1.000      2751
+                             Larygospasm      0.994     1.000     0.997       785
+                         Localized edema      1.000     1.000     1.000      3734
+                       Myasthenia gravis      1.000     0.999     0.999      2215
+                             Myocarditis      1.000     0.999     0.999      1478
+                                    PSVT      1.000     1.000     1.000      2443
+                     Pancreatic neoplasm      1.000     1.000     1.000      2585
+                            Panic attack      1.000     1.000     1.000      3387
+                            Pericarditis      1.000     1.000     1.000      3095
+                               Pneumonia      1.000     0.999     1.000      3542
+                 Possible NSTEMI / STEMI      1.000     1.000     1.000      2911
+                      Pulmonary embolism      1.000     1.000     1.000      3679
+                      Pulmonary neoplasm      0.999     1.000     0.999      1918
+                                     SLE      0.997     0.999     0.998      1564
+                             Sarcoidosis      0.999     0.999     0.999      2902
+                Scombroid food poisoning      1.000     1.000     1.000      2486
+                Spontaneous pneumothorax      1.000     1.000     1.000      1343
+                Spontaneous rib fracture      1.000     1.000     1.000       778
+                           Stable angina      0.981     0.998     0.990      2386
+                            Tuberculosis      0.999     1.000     0.999      2080
+                                    URTI      1.000     1.000     1.000      8743
+                         Unstable angina      0.998     0.984     0.991      2880
+                       Viral pharyngitis      0.998     0.999     0.998      8334
+                          Whooping cough      1.000     1.000     1.000       549
+
+                                accuracy                          0.997    134529
+                               macro avg      0.997     0.995     0.996    134529
+                            weighted avg      0.997     0.997     0.997    134529
